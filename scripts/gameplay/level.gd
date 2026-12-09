@@ -223,11 +223,6 @@ func _end_game(won: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# zoom con la rueda del raton (hacia donde apunta el cursor)
-	if event is InputEventMouseButton and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
-		_zoom_wheel(event)
-		get_viewport().set_input_as_handled()
-		return
 	# habilidad especial del proyectil en vuelo (clic / toque / espacio)
 	if state != "flying" or get_tree().paused:
 		return
@@ -246,40 +241,3 @@ func _unhandled_input(event: InputEvent) -> void:
 					break
 
 
-const ZOOM_MIN := 0.55
-const ZOOM_MAX := 1.8
-
-
-func _zoom_wheel(event: InputEventMouseButton) -> void:
-	if camera == null:
-		return
-	var dir := 1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
-	var target := clampf(camera.zoom.x * (1.0 + 0.12 * dir), ZOOM_MIN, ZOOM_MAX)
-	if is_equal_approx(target, camera.zoom.x):
-		return
-	# el punto bajo el cursor se mantiene fijo al hacer zoom
-	var before := _screen_to_world(event.global_position)
-	camera.zoom = Vector2(target, target)
-	var after := _screen_to_world(event.global_position)
-	camera.position += before - after
-	_clamp_camera()
-
-
-## Mantiene la camara dentro de la zona que el fondo y la tierra cubren.
-func _clamp_camera() -> void:
-	if camera == null:
-		return
-	var z := camera.zoom.x
-	var vs := get_viewport().get_visible_rect().size
-	var vw := vs.x / z
-	var vh := vs.y / z
-	var cx := clampf(camera.position.x, -960.0 + vw * 0.5, 2880.0 - vw * 0.5)
-	var cy := clampf(camera.position.y, -540.0 + vh * 0.5, 1620.0 - vh * 0.5)
-	camera.position = Vector2(cx, cy)
-
-
-func _screen_to_world(s: Vector2) -> Vector2:
-	var c := camera
-	if c == null:
-		return s
-	return c.get_screen_center_position() + (s - get_viewport().get_visible_rect().size * 0.5) / c.zoom.x

@@ -55,7 +55,10 @@ func _make_card(index: int) -> Control:
 	vb.add_theme_constant_override("separation", 10)
 	card.add_child(vb)
 	var thumb_panel := Panel.new()
-	thumb_panel.custom_minimum_size = Vector2(230, 150)
+	thumb_panel.custom_minimum_size = Vector2(280, 150)
+	# que no se estire a todo el ancho de la tarjeta y tape el borde dorado
+	thumb_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	thumb_panel.clip_contents = true
 	var tpb := StyleBoxFlat.new()
 	tpb.bg_color = Color(0.55, 0.82, 0.95) if unlocked else Color(0.45, 0.45, 0.5)
 	tpb.corner_radius_top_left = 14
@@ -65,8 +68,10 @@ func _make_card(index: int) -> Control:
 	thumb_panel.add_theme_stylebox_override("panel", tpb)
 	vb.add_child(thumb_panel)
 	if unlocked:
-		var preview := SpriteFactory.level_preview(index, Vector2(210, 130))
-		preview.position = Vector2(15, 10)
+		# el dibujo incluye la tierra decorativa (-200..2400 en el mundo),
+		# por lo que ocupa ~2600*s = 260 px; se centra dentro del panel
+		var preview := SpriteFactory.level_preview(index, Vector2(220, 120))
+		preview.position = Vector2(10, 15)
 		thumb_panel.add_child(preview)
 	else:
 		var lock := TextureRect.new()
@@ -76,7 +81,16 @@ func _make_card(index: int) -> Control:
 		lock.offset_left = 80
 		lock.offset_right = -80
 		thumb_panel.add_child(lock)
-	var name_l := Ui.title_label(str(index + 1) + ". " + LevelsData.get_level(index)["name"], 30, Color(0.25, 0.15, 0.1))
+	var name_l := Ui.title_label(str(index + 1) + ". " + LevelsData.get_level(index)["name"], 26, Color(0.2, 0.12, 0.06))
+	# el outline de 12 px de title_label es para textos grandes; aqui
+	# ensucia la fuente pequena, se usa uno fino y con sombra de desplazamiento
+	name_l.add_theme_constant_override("outline_size", 4)
+	name_l.add_theme_constant_override("shadow_offset_x", 0)
+	name_l.add_theme_constant_override("shadow_offset_y", 2)
+	name_l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.25))
+	# salvaguarda: si un nombre largo no cabe, se trunca con elipsis
+	# (no usar autowrap junto con trim: la altura del label colapsa a 0)
+	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	vb.add_child(name_l)
 	var stars := HBoxContainer.new()
 	stars.alignment = BoxContainer.ALIGNMENT_CENTER

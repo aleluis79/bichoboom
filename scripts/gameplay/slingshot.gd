@@ -166,7 +166,9 @@ func _draw() -> void:
 	for i in 90:
 		p += v * step
 		v += Vector2(0, gravity) * step
-		if p.y > ground_local:
+		# solo corta al DESCENDER bajo el suelo: al tensar mucho, la bola
+		# arrancaria por debajo del nivel del suelo y la linea no se dibujaba
+		if p.y > ground_local and v.y > 0:
 			break
 		if i % 3 == 0:
 			var t := 1.0 - float(i) / 90.0

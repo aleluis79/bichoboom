@@ -144,8 +144,11 @@ func _build_pause_menu() -> void:
 	_pause_menu = _make_overlay()
 	_pause_menu.name = "PauseMenu"
 	var panel := Ui.panel(44)
-	panel.position = Vector2(660, 260)
-	panel.size = Vector2(600, 560)
+	# centrado real: el panel se ajusta al contenido y crece desde el centro
+	panel.custom_minimum_size = Vector2(600, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_pause_menu.add_child(panel)
 	var vb := VBoxContainer.new()
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -154,9 +157,11 @@ func _build_pause_menu() -> void:
 	vb.offset_left = 44
 	vb.offset_right = -44
 	panel.add_child(vb)
-	vb.add_child(Ui.title_label("PAUSA", 56))
-	for i in 20:
-		vb.add_child(Control.new())
+	var title := Ui.title_label("PAUSA", 56)
+	vb.add_child(title)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 30)
+	vb.add_child(gap)
 	var resume := Ui.styled_button("CONTINUAR", 32, Ui.BTN_GREEN)
 	resume.pressed.connect(_resume_pause)
 	vb.add_child(resume)
@@ -174,8 +179,8 @@ func _build_pause_menu() -> void:
 	menu.pressed.connect(func():
 		get_tree().paused = false
 		GameManager.show_menu())
-	add_child(_pause_menu)
 	vb.add_child(menu)
+	add_child(_pause_menu)
 
 
 func _make_overlay() -> Control:
@@ -232,8 +237,10 @@ func _show_result(won: bool, score: int, stars: int) -> void:
 	var overlay := _make_overlay()
 	overlay.name = "ResultOverlay"
 	var panel := Ui.panel(48)
-	panel.position = Vector2(560, 200)
-	panel.size = Vector2(800, 640)
+	panel.custom_minimum_size = Vector2(800, 0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	overlay.add_child(panel)
 	var vb := VBoxContainer.new()
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER

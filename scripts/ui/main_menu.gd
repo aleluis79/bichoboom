@@ -44,7 +44,6 @@ func _ready() -> void:
 	add_child(sub)
 	# botones
 	var box := Ui.center_box()
-	box.position = Vector2(vs.x * 0.5 - 170, 430)
 	box.add_theme_constant_override("separation", 22)
 	var play := Ui.styled_button("JUGAR", 38, Ui.BTN_GREEN)
 	play.pressed.connect(func(): GameManager.show_level_select())

@@ -52,7 +52,13 @@ static func level_preview(index: int, target_size: Vector2) -> Node2D:
 	var sy := target_size.y / 1200.0
 	var s: float = minf(sx, sy)
 	node.scale = Vector2.ONE * s
-	node.position = Vector2(-1100 * s, 1050 * s)
+	# el contenido vive en un hijo con el offset de mapeo; asi el nodo
+	# devuelto tiene origen en (0,0) y el llamador puede posicionarlo libremente.
+	# el borde izquierdo util (x=-200 del suelo decorativo) queda en 0
+	# y el techo del nivel en y=0
+	var content := Node2D.new()
+	content.position = Vector2(200.0, 0.0)
+	node.add_child(content)
 	var colors := {LevelsData.Mat.WOOD: Color(0.72, 0.52, 0.3), LevelsData.Mat.STONE: Color(0.6, 0.62, 0.66), LevelsData.Mat.GLASS: Color(0.65, 0.9, 1)}
 	for bd in data.get("blocks", []):
 		var r := Polygon2D.new()
@@ -60,16 +66,16 @@ static func level_preview(index: int, target_size: Vector2) -> Node2D:
 		var y := float(bd["y"]) - float(bd["h"]) * 0.5
 		r.polygon = PackedVector2Array([Vector2(x, y), Vector2(x + float(bd["w"]), y), Vector2(x + float(bd["w"]), y + float(bd["h"])), Vector2(x, y + float(bd["h"]))])
 		r.color = colors.get(int(bd["mat"]), Color.GRAY)
-		node.add_child(r)
+		content.add_child(r)
 	for ed in data.get("enemies", []):
 		var e := SpriteFactory.enemy(0.45)
 		e.position = Vector2(float(ed["x"]), float(ed["y"]))
 		e.frame = 0
-		node.add_child(e)
+		content.add_child(e)
 	var g := Polygon2D.new()
 	g.polygon = PackedVector2Array([Vector2(-200, LevelsData.GROUND_Y), Vector2(2400, LevelsData.GROUND_Y), Vector2(2400, 1200), Vector2(-200, 1200)])
 	g.color = Color(0.41, 0.72, 0.33)
-	node.add_child(g)
+	content.add_child(g)
 	return node
 
 
