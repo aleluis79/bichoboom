@@ -1,0 +1,37 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Bichoboom"
+config/description="¡Lanzalos, rompe todo y divertite!"
+run/main_scene="res://scenes/main/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/characters/pelu_idle_0.png"
+
+[autoload]
+
+SaveManager="*res://scripts/managers/save_manager.gd"
+AudioManager="*res://scripts/managers/audio_manager.gd"
+GameManager="*res://scripts/managers/game_manager.gd"
+Fx="*res://scripts/managers/fx_manager.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+2d/default_gravity=1400.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+; color de respaldo (azul cielo) por si alguna relacion de aspecto extrema
+; dejara un hueco sin pintar atras del fondo; evita la franja gris del clear color
+environment/defaults/default_clear_color=Color(0.608, 0.843, 0.988, 1)

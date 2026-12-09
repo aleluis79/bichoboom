@@ -1,0 +1,7 @@
+# Cache de importacion de Godot (se regenera automaticamente al importar)
+.godot/
+
+# Archivos temporales / de respaldo
+*.tmp
+*.bak
+*~
