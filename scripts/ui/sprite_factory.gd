@@ -31,8 +31,8 @@ static func character(type: String, sprite_scale: float = 0.6) -> AnimatedSprite
 	return s
 
 
-static func enemy(sprite_scale: float = 0.52) -> AnimatedSprite2D:
-	var base := "res://assets/enemies/enemy_"
+static func enemy(type: String = "purple", sprite_scale: float = 0.52) -> AnimatedSprite2D:
+	var base := "res://assets/enemies/%s_" % type
 	var anims := {
 		"idle": [base + "idle_0.png", base + "idle_1.png"],
 		"hit": [base + "hit.png"],
@@ -68,7 +68,8 @@ static func level_preview(index: int, target_size: Vector2) -> Node2D:
 		r.color = colors.get(int(bd["mat"]), Color.GRAY)
 		content.add_child(r)
 	for ed in data.get("enemies", []):
-		var e := SpriteFactory.enemy(0.45)
+		var etype: String = str(ed.get("type", "purple"))
+		var e := SpriteFactory.enemy(etype, 0.45 * Enemy.KINDS[etype]["scale"] / Enemy.KINDS["purple"]["scale"])
 		e.position = Vector2(float(ed["x"]), float(ed["y"]))
 		e.frame = 0
 		content.add_child(e)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxidllknmwhvl"
-path="res://.godot/imported/enemy_hit.png-3d532fafa36b03d4135664b002d3acfc.ctex"
+uid="uid://oaiva60f2ue2"
+path="res://.godot/imported/mini_hit.png-5919cff159018f976f0f46d1750f2208.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/enemy_hit.png"
-dest_files=["res://.godot/imported/enemy_hit.png-3d532fafa36b03d4135664b002d3acfc.ctex"]
+source_file="res://assets/enemies/mini_hit.png"
+dest_files=["res://.godot/imported/mini_hit.png-5919cff159018f976f0f46d1750f2208.ctex"]
 
 [params]
 

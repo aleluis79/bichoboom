@@ -30,7 +30,7 @@ func _ready() -> void:
 		s.position = Vector2(360 + i * 150, ground_top - 160.0 * 1.1 * 0.48)
 		s.scale.x *= -1 if i == 1 else 1
 		add_child(s)
-	var e := SpriteFactory.enemy(0.9)
+	var e := SpriteFactory.enemy("purple", 0.9)
 	e.position = Vector2(1520, ground_top - 150.0 * 0.9 * 0.45)
 	add_child(e)
 	# logo

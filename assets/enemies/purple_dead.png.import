@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chqt866a05g2h"
-path="res://.godot/imported/enemy_idle_1.png-604dbc09e7eb250c92f723ab55be54f2.ctex"
+uid="uid://dehp8peuqo2t7"
+path="res://.godot/imported/purple_dead.png-e2d95fbd27d06d02c54b28c009d9f1c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/enemy_idle_1.png"
-dest_files=["res://.godot/imported/enemy_idle_1.png-604dbc09e7eb250c92f723ab55be54f2.ctex"]
+source_file="res://assets/enemies/purple_dead.png"
+dest_files=["res://.godot/imported/purple_dead.png-e2d95fbd27d06d02c54b28c009d9f1c1.ctex"]
 
 [params]
 

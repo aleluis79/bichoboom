@@ -144,6 +144,7 @@ func _build_structures() -> void:
 	var ei := 0
 	for ed in data.get("enemies", []):
 		var enemy := preload("res://scenes/enemies/enemy.tscn").instantiate()
+		enemy.kind = str(ed.get("type", "purple"))
 		enemy.position = Vector2(float(ed["x"]), float(ed["y"]))
 		enemy.name = "E%d_%d_%d" % [ei, int(ed["x"]), int(ed["y"])]
 		enemy.tree_exiting.connect(_on_enemy_gone)

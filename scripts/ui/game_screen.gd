@@ -76,7 +76,7 @@ func _build_hud() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/enemies/enemy_idle_0.png")
+	icon.texture = load("res://assets/enemies/purple_idle_0.png")
 	icon.custom_minimum_size = Vector2(52, 52)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

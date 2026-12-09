@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csvjg4okjcu4e"
-path="res://.godot/imported/enemy_dead.png-ae48937f020a236af6fa9c73f3a0e5fd.ctex"
+uid="uid://bpl5365o3uxqa"
+path="res://.godot/imported/purple_hit.png-292fef933be733ef21cb9e34afb71200.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/enemies/enemy_dead.png"
-dest_files=["res://.godot/imported/enemy_dead.png-ae48937f020a236af6fa9c73f3a0e5fd.ctex"]
+source_file="res://assets/enemies/purple_hit.png"
+dest_files=["res://.godot/imported/purple_hit.png-292fef933be733ef21cb9e34afb71200.ctex"]
 
 [params]
 

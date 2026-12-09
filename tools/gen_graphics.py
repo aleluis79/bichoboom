@@ -251,13 +251,18 @@ def gen_characters():
             save(make_character(cname, body, belly, outline, p), f'assets/characters/{cname}_{p}.png')
 
 # ---------------------------------------------------------------- enemigos
-def make_enemy(pose, variant=0):
+ENEMY_KINDS = {
+    'purple': ((155, 89, 208, 255), (216, 180, 240, 255), (85, 40, 120, 255)),
+    'bruto': ((96, 168, 84, 255), (196, 232, 176, 255), (38, 92, 40, 255)),
+    'mini': ((255, 168, 58, 255), (255, 226, 172, 255), (162, 92, 22, 255)),
+    'golden': ((255, 206, 52, 255), (255, 240, 172, 255), (172, 120, 22, 255)),
+}
+
+def make_enemy(pose, variant=0, kind='purple'):
     S = 150
     img = Img(S, S)
     cx, cy = S / 2, S / 2 + 8
-    body = (155, 89, 208, 255)
-    belly = (216, 180, 240, 255)
-    outline = (85, 40, 120, 255)
+    body, belly, outline = ENEMY_KINDS[kind]
     squash = 0.9 if variant else 1.0
     if pose == 'dead': squash = 0.7
     rx, ry = 50, 46 * squash
@@ -266,8 +271,21 @@ def make_enemy(pose, variant=0):
     # cuernos
     img.poly([(cx - 26, cyo - 34), (cx - 36, cyo - 62), (cx - 10, cyo - 42)], (240, 230, 200, 255))
     img.poly([(cx + 26, cyo - 34), (cx + 36, cyo - 62), (cx + 10, cyo - 42)], (240, 230, 200, 255))
-    img.ellipse(cx, cyo, rx, ry, body, ow=5, ocolor=outline)
+    img.ellipse(cx, cyo, rx, ry, body, ow=7 if kind == 'bruto' else 5, ocolor=outline)
     img.ellipse(cx, cyo + 16 * squash, rx * .6, ry * .48, belly)
+    if kind == 'mini':
+        # antenita
+        img.line(cx, cyo - ry + 4, cx + 6, cyo - ry - 18, 4, outline)
+        img.circle(cx + 7, cyo - ry - 21, 6, (255, 240, 120, 255))
+    if kind == 'bruto':
+        # cicatriz en la mejilla
+        img.line(cx - 30, cyo - 2, cx - 18, cyo + 14, 5, mix(outline, (255, 255, 255, 255), .3))
+    if kind == 'golden':
+        # coronita
+        img.poly([(cx - 22, cyo - ry + 2), (cx - 22, cyo - ry - 16), (cx - 11, cyo - ry - 4),
+                  (cx, cyo - ry - 20), (cx + 11, cyo - ry - 4), (cx + 22, cyo - ry - 16),
+                  (cx + 22, cyo - ry + 2)], (255, 232, 90, 255))
+        img.circle(cx, cyo - ry - 2, 4, (255, 120, 140, 255))
     # pies
     img.ellipse(cx - 20, S - 20, 14, 9, mix(body, (0, 0, 0, 255), .3), ow=3, ocolor=outline)
     img.ellipse(cx + 20, S - 20, 14, 9, mix(body, (0, 0, 0, 255), .3), ow=3, ocolor=outline)
@@ -291,16 +309,22 @@ def make_enemy(pose, variant=0):
         img.poly([(cx - 16, cyo + 8), (cx + 16, cyo + 8), (cx, cyo + 24)], K)
         img.poly([(cx - 9, cyo + 8), (cx - 3, cyo + 8), (cx - 6, cyo + 15)], (255, 255, 255, 255))
         img.poly([(cx + 9, cyo + 8), (cx + 3, cyo + 8), (cx + 6, cyo + 15)], (255, 255, 255, 255))
+    if kind == 'golden' and pose != 'dead':
+        # brillitos
+        img.circle(cx - 44, cyo - 30, 4, (255, 255, 220, 230))
+        img.circle(cx + 46, cyo + 6, 3, (255, 255, 220, 210))
+        img.circle(cx + 34, cyo - 44, 3, (255, 255, 220, 210))
     if pose == 'hit':
         img.ellipse(cx, cyo, rx, ry, (255, 255, 255, 110))
     return img
 
 def gen_enemies():
     print('enemies:')
-    save(make_enemy('idle', 0), 'assets/enemies/enemy_idle_0.png')
-    save(make_enemy('idle', 1), 'assets/enemies/enemy_idle_1.png')
-    save(make_enemy('hit'), 'assets/enemies/enemy_hit.png')
-    save(make_enemy('dead'), 'assets/enemies/enemy_dead.png')
+    for kind in ENEMY_KINDS:
+        save(make_enemy('idle', 0, kind), f'assets/enemies/{kind}_idle_0.png')
+        save(make_enemy('idle', 1, kind), f'assets/enemies/{kind}_idle_1.png')
+        save(make_enemy('hit', kind=kind), f'assets/enemies/{kind}_hit.png')
+        save(make_enemy('dead', kind=kind), f'assets/enemies/{kind}_dead.png')
 
 # ---------------------------------------------------------------- materiales
 def gen_materials():

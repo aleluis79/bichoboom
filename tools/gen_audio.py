@@ -111,42 +111,84 @@ def gen_sfx():
 def note_freq(midi): return 440 * 2 ** ((midi - 69) / 12)
 
 def gen_music():
-    """Loop alegre ~15s: bajo + melodia + arpegio."""
+    """Tema alegre y largo (~73s) con forma A-B-A'-puente-A''.
+
+    Varias secciones con progresiones y melodias distintas para que el
+    loop no suene repetitivo. Bajo, hi-hat, kick suave, armonia y arpegio.
+    """
     print('musica:')
     bpm = 132
-    beat = 60 / bpm
-    # melodia (compas de 4 beats, patron de 8 compases)
-    mel = [
-        72, 74, 76, 79, 76, 74, 72, 67,
-        69, 71, 72, 76, 72, 71, 69, 67,
-        72, 74, 76, 79, 81, 79, 76, 74,
-        76, 74, 72, 71, 69, 71, 72, 72,
+    beat = 60.0 / bpm
+    eighth = beat * 0.5
+
+    # cada seccion: 8 compases. roots = acorde por compas (midi).
+    # mel: corcheas (None = silencio). En el puente las notas son redondas.
+    sections = [
+        # A: C G Am F, brillante
+        {"roots": [48, 43, 45, 41], "hat": True, "harm": True,
+         "mel": [72, 74, 76, 79, 76, 74, 72, None, 74, 76, 79, 81, 79, 76, 74, None,
+                 72, 74, 76, 79, 81, 79, 76, 74, 76, 74, 72, 71, 69, 71, 72, None]},
+        # B: F C Dm G, mas movido
+        {"roots": [41, 48, 50, 43], "hat": True,
+         "mel": [77, None, 76, 77, 79, None, 77, 76, 74, 76, 77, 76, 74, None, 72, None,
+                 71, 72, 74, 76, 74, 72, 71, 69, 67, 69, 71, 72, 74, None, 71, None]},
+        # A': C G F G, variacion en registro alto
+        {"roots": [48, 43, 41, 43], "hat": True, "harm": True,
+         "mel": [84, 83, 81, 79, 76, None, 72, 76, 77, None, 76, 74, 72, None, 69, None,
+                 72, 74, 76, 79, 81, 84, 81, 79, 76, 74, 72, 74, 76, None, 72, None]},
+        # Puente: Am F C G, tranquilo (sin hat, con pad)
+        {"roots": [45, 41, 48, 43], "soft": True,
+         "mel": [69, None, None, None, 72, None, None, None, 65, None, None, None, 69, None, None, None,
+                 67, None, None, None, 72, None, None, None, 67, None, 64, None, 67, None, None, None]},
+        # A'': C G Am F, cierre con todo
+        {"roots": [48, 43, 45, 41], "hat": True, "harm": True,
+         "mel": [72, 76, 79, 84, 83, 81, 79, 76, 77, 81, 84, 83, 81, 79, 76, 74,
+                 72, 76, 79, 84, 86, 84, 81, 79, 81, 79, 76, 72, 74, 76, 72, None]},
     ]
-    bass_pat = [48, 45, 41, 43]  # compases: C Am F G
-    total = int(beat * 32 * SR)
-    out = [0.0] * total
-    rnd = random.Random(1)
-    for i in range(32):
-        start = int(i * beat * SR)
-        # melodia: corcheas
-        for h in range(2):
-            m = mel[(i * 2 + h) % len(mel)]
-            seg = tone(note_freq(m), beat * .48, .16, 'tri', a=.01)
-            mix_into(out, seg, start + int(h * beat * .5 * SR))
-        # bajo
-        b = bass_pat[(i // 8) % 4]
-        seg = tone(note_freq(b), beat * .9, .22, 'sine', a=.01, decay=1.5)
-        mix_into(out, seg, start)
-        # chasquido de hi-hat
-        hat = tone(6000, .03, .05, 'noise', decay=90)
-        mix_into(out, hat, start)
-        mix_into(out, hat, start + int(beat * .5 * SR))
-        # arpegio suave
-        for h in range(4):
-            a = bass_pat[(i // 8) % 4] + [12, 16, 19, 16][h]
-            seg = tone(note_freq(a), beat * .24, .06, 'sine', a=.005, decay=18)
-            mix_into(out, seg, start + int(h * beat * .25 * SR))
-    # normalizar y crossfade final simple
+
+    total_bars = sum(len(s["mel"]) // 8 for s in sections)
+    out = [0.0] * (int(total_bars * 4 * beat * SR) + SR)
+    hat = tone(6000, .03, .05, 'noise', decay=90)
+    bar = 0
+    for sec in sections:
+        roots = sec["roots"]
+        soft = sec.get("soft", False)
+        kick = sweep(140, 45, .12, .1 if soft else .18, 'sine', decay=18)
+        for bm in range(len(sec["mel"]) // 8):
+            root = roots[bm % 4]
+            mstart = bar * 4 * beat
+            # melodia (y armonia en tercera en las secciones brillantes)
+            for e in range(8):
+                m = sec["mel"][bm * 8 + e]
+                if m is None:
+                    continue
+                dur = beat * (0.95 if soft else 0.48)
+                vol = 0.14 if soft else 0.16
+                pos = int((mstart + e * eighth) * SR)
+                mix_into(out, tone(note_freq(m), dur, vol, 'tri', a=.01), pos)
+                if sec.get("harm"):
+                    mix_into(out, tone(note_freq(m - 3), dur * .9, vol * .45, 'tri', a=.01), pos)
+            # bajo: fundamental + quinta
+            mix_into(out, tone(note_freq(root), beat * .85, .22, 'sine', a=.01, decay=1.5), int(mstart * SR))
+            mix_into(out, tone(note_freq(root), beat * .4, .16, 'sine', a=.01, decay=2), int((mstart + 2 * beat) * SR))
+            mix_into(out, tone(note_freq(root + 7), beat * .4, .13, 'sine', a=.01, decay=2), int((mstart + 3.5 * beat) * SR))
+            # hi-hat en contratiempos
+            if sec.get("hat"):
+                for h in (0.5, 1.5, 2.5, 3.5):
+                    mix_into(out, hat, int((mstart + h * beat) * SR))
+            # kick suave en los tiempos fuerte y debil
+            mix_into(out, kick, int(mstart * SR))
+            mix_into(out, kick, int((mstart + 2 * beat) * SR))
+            # arpegio en corcheas (o pad largo en el puente)
+            if soft:
+                mix_into(out, tone(note_freq(root + 12), beat * 3.8, .05, 'sine', a=.3, decay=0.6), int(mstart * SR))
+            else:
+                for s in range(8):
+                    a = root + [12, 19, 24, 19][s % 4]
+                    mix_into(out, tone(note_freq(a), beat * .24, .055, 'sine', a=.005, decay=18),
+                             int((mstart + s * eighth) * SR))
+            bar += 1
+    # normalizar y fade para que el loop no corte
     peak = max(1e-6, max(abs(v) for v in out))
     out = [v / peak * .8 for v in out]
     fade = int(.05 * SR)
