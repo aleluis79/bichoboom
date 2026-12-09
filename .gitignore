@@ -5,3 +5,6 @@
 *.tmp
 *.bak
 *~
+
+# Salidas de build/export
+build/

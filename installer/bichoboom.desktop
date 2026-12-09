@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Bichoboom
+GenericName=Juego
+Comment=¡Lanzalos, rompe todo y divertite!
+Exec=/usr/local/bin/bichoboom
+Icon=bichoboom
+Terminal=false
+Categories=Game;
+Keywords=juego;bichoboom;
+StartupNotify=true
