@@ -1,6 +1,10 @@
 ## Pantalla de seleccion de niveles con progreso y estrellas.
 extends Control
 
+var _cards: Array[Button] = []
+var _selected: int = 0
+var _cols: int = 5
+
 
 func _ready() -> void:
 	add_child(Ui.sky_background())
@@ -8,14 +12,31 @@ func _ready() -> void:
 	title.position = Vector2(0, 60)
 	title.size = Vector2(1920, 90)
 	add_child(title)
-	var grid := HBoxContainer.new()
-	grid.alignment = BoxContainer.ALIGNMENT_CENTER
-	grid.add_theme_constant_override("separation", 44)
-	grid.position = Vector2(400, 210)
-	grid.size = Vector2(1120, 480)
+	# la cuadrilla se adapta al numero de niveles: como maximo 5 por fila
+	# y las tarjetas se encogen si no caben en pantalla
+	var count := LevelsData.level_count()
+	var cols := mini(count, 5)
+	_cols = cols
+	var rows := ceili(count / float(cols))
+	var hsep := 40.0
+	var vsep := 36.0
+	var avail_w := 1760.0
+	var avail_h := 660.0
+	var card_w := minf((avail_w - hsep * (cols - 1)) / cols, 300.0)
+	var card_h := minf((avail_h - vsep * (rows - 1)) / rows, 380.0)
+	var grid := GridContainer.new()
+	grid.columns = cols
+	grid.add_theme_constant_override("h_separation", int(hsep))
+	grid.add_theme_constant_override("v_separation", int(vsep))
+	var total_w := cols * card_w + (cols - 1) * hsep
+	var total_h := rows * card_h + (rows - 1) * vsep
+	grid.position = Vector2((1920.0 - total_w) / 2.0, 190.0 + (avail_h - total_h) / 2.0)
 	add_child(grid)
-	for i in LevelsData.level_count():
-		grid.add_child(_make_card(i))
+	for i in count:
+		var card := _make_card(i, Vector2(card_w, card_h))
+		_cards.append(card)
+		grid.add_child(card)
+	_apply_selection()
 	var back := Ui.icon_button("res://assets/ui/icon_home.png")
 	back.position = Vector2(30, 30)
 	back.tooltip_text = "Volver"
@@ -28,9 +49,9 @@ func _ready() -> void:
 	add_child(stats)
 
 
-func _make_card(index: int) -> Control:
+func _make_card(index: int, card_size: Vector2) -> Control:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(300, 380)
+	card.custom_minimum_size = card_size
 	var unlocked: bool = SaveManager.is_unlocked(index)
 	var best: int = SaveManager.get_stars(index)
 	var normal := StyleBoxFlat.new()
@@ -55,7 +76,9 @@ func _make_card(index: int) -> Control:
 	vb.add_theme_constant_override("separation", 10)
 	card.add_child(vb)
 	var thumb_panel := Panel.new()
-	thumb_panel.custom_minimum_size = Vector2(280, 150)
+	var thumb_w := card_size.x - 24.0
+	var thumb_h := minf(150.0, card_size.y - 170.0)
+	thumb_panel.custom_minimum_size = Vector2(thumb_w, thumb_h)
 	# que no se estire a todo el ancho de la tarjeta y tape el borde dorado
 	thumb_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	thumb_panel.clip_contents = true
@@ -69,9 +92,11 @@ func _make_card(index: int) -> Control:
 	vb.add_child(thumb_panel)
 	if unlocked:
 		# el dibujo incluye la tierra decorativa (-200..2400 en el mundo),
-		# por lo que ocupa ~2600*s = 260 px; se centra dentro del panel
-		var preview := SpriteFactory.level_preview(index, Vector2(220, 120))
-		preview.position = Vector2(10, 15)
+		# por lo que ocupa ~2600*s px; se centra dentro del panel
+		var preview := SpriteFactory.level_preview(index, Vector2(thumb_w - 40.0, thumb_h - 20.0))
+		# el ancho real del dibujo es ~2600*s; se centra dentro del panel
+		var s := minf((thumb_w - 40.0) / 2200.0, (thumb_h - 20.0) / 1200.0)
+		preview.position = Vector2((thumb_w - 2600.0 * s) / 2.0, (thumb_h - 1200.0 * s) / 2.0)
 		thumb_panel.add_child(preview)
 	else:
 		var lock := TextureRect.new()
@@ -105,7 +130,46 @@ func _make_card(index: int) -> Control:
 	vb.add_child(stars)
 	var score_l := Ui.label("Mejor: %d" % SaveManager.best_score(index), 22, Color(0.4, 0.3, 0.2))
 	vb.add_child(score_l)
+	card.set_meta("unlocked", unlocked)
+	card.set_meta("base_style", normal)
 	if unlocked:
 		card.mouse_entered.connect(func(): AudioManager.play("hover", -10.0))
 		card.pressed.connect(func(): GameManager.start_level(index))
 	return card
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_LEFT:
+			_move_selection(-1)
+		KEY_RIGHT:
+			_move_selection(1)
+		KEY_UP:
+			_move_selection(-_cols)
+		KEY_DOWN:
+			_move_selection(_cols)
+		KEY_ENTER, KEY_KP_ENTER:
+			if SaveManager.is_unlocked(_selected):
+				GameManager.start_level(_selected)
+
+
+func _move_selection(direction: int) -> void:
+	if _cards.is_empty():
+		return
+	_selected = wrapi(_selected + direction, 0, _cards.size())
+	AudioManager.play("hover", -10.0)
+	_apply_selection()
+
+
+func _apply_selection() -> void:
+	for i in _cards.size():
+		var card := _cards[i]
+		var base: StyleBoxFlat = card.get_meta("base_style")
+		if i == _selected:
+			var sb := base.duplicate() as StyleBoxFlat
+			sb.border_color = Color(1, 0.6, 0.1)
+			card.add_theme_stylebox_override("normal", sb)
+		else:
+			card.remove_theme_stylebox_override("normal")

@@ -12,7 +12,8 @@ static func _b(x: float, bottom: float, w: float, h: float, mat: int) -> Diction
 
 
 static func get_levels() -> Array:
-	return [_level_1(), _level_2(), _level_3()]
+	return [_level_1(), _level_2(), _level_3(), _level_4(), _level_5(),
+		_level_6(), _level_7(), _level_8(), _level_9()]
 
 
 static func get_level(index: int) -> Dictionary:
@@ -125,4 +126,221 @@ static func _level_3() -> Dictionary:
 		],
 		"stars": [5200, 7800],
 		"time_limit": 150.0,
+	}
+
+
+static func _level_4() -> Dictionary:
+	var blocks: Array = []
+	# Puente: dos torres de madera unidas por pasarelas con enemigos encima
+	blocks.append(_b(1150, GROUND_Y, 26, 140, Mat.WOOD))
+	blocks.append(_b(1290, GROUND_Y, 26, 140, Mat.WOOD))
+	blocks.append(_b(1220, 800, 220, 26, Mat.WOOD))
+	# Refugio de cristal en el medio (cavidad de 116px para el enemigo)
+	blocks.append(_b(1370, GROUND_Y, 24, 110, Mat.GLASS))
+	blocks.append(_b(1510, GROUND_Y, 24, 110, Mat.GLASS))
+	blocks.append(_b(1440, 830, 200, 22, Mat.GLASS))
+	blocks.append(_b(1620, GROUND_Y, 26, 140, Mat.WOOD))
+	blocks.append(_b(1760, GROUND_Y, 26, 140, Mat.WOOD))
+	blocks.append(_b(1690, 800, 220, 26, Mat.WOOD))
+	return {
+		"name": "El Puente",
+		"subtitle": "¡Derrumba la pasarela!",
+		"projectiles": ["pelu", "turbo", "tri", "pelu", "tri"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 1220, "y": GROUND_Y - 34},
+			{"x": 1220, "y": 740},
+			{"x": 1440, "y": GROUND_Y - 34},
+			{"x": 1690, "y": GROUND_Y - 34},
+			{"x": 1690, "y": 740},
+		],
+		"stars": [6000, 9000],
+		"time_limit": 0.0,
+	}
+
+
+static func _level_5() -> Dictionary:
+	var blocks: Array = []
+	# Muralla de piedra de guarda al frente
+	blocks.append(_b(1120, GROUND_Y, 40, 120, Mat.STONE))
+	blocks.append(_b(1200, GROUND_Y, 40, 120, Mat.STONE))
+	blocks.append(_b(1160, 820, 160, 26, Mat.STONE))
+	# Torre de cristal de dos pisos detras de la muralla
+	blocks.append(_b(1350, GROUND_Y, 26, 160, Mat.GLASS))
+	blocks.append(_b(1490, GROUND_Y, 26, 160, Mat.GLASS))
+	blocks.append(_b(1420, 780, 200, 24, Mat.GLASS))
+	blocks.append(_b(1350, 756, 24, 110, Mat.GLASS))
+	blocks.append(_b(1490, 756, 24, 110, Mat.GLASS))
+	blocks.append(_b(1420, 646, 180, 22, Mat.GLASS))
+	# Cerco de madera con centinela encima
+	blocks.append(_b(1650, GROUND_Y, 22, 90, Mat.WOOD))
+	blocks.append(_b(1740, GROUND_Y, 22, 90, Mat.WOOD))
+	blocks.append(_b(1695, 850, 130, 20, Mat.WOOD))
+	return {
+		"name": "Muralla Ruda",
+		"subtitle": "Atravesala o rodeala",
+		"projectiles": ["pelu", "tri", "turbo", "pelu", "tri", "turbo"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 1278, "y": GROUND_Y - 34},
+			{"x": 1420, "y": GROUND_Y - 34},
+			{"x": 1420, "y": 722},
+			{"x": 1420, "y": 590},
+			{"x": 1695, "y": 796},
+		],
+		"stars": [6800, 10000],
+		"time_limit": 0.0,
+	}
+
+
+static func _level_6() -> Dictionary:
+	var blocks: Array = []
+	# Torre izquierda de madera
+	blocks.append(_b(1100, GROUND_Y, 26, 150, Mat.WOOD))
+	blocks.append(_b(1220, GROUND_Y, 26, 150, Mat.WOOD))
+	blocks.append(_b(1160, 790, 190, 24, Mat.WOOD))
+	# Castillo central: base de piedra con dos pisos de madera y cristal
+	blocks.append(_b(1330, GROUND_Y, 30, 170, Mat.STONE))
+	blocks.append(_b(1470, GROUND_Y, 30, 170, Mat.STONE))
+	blocks.append(_b(1400, 770, 220, 26, Mat.STONE))
+	blocks.append(_b(1330, 744, 24, 110, Mat.GLASS))
+	blocks.append(_b(1470, 744, 24, 110, Mat.GLASS))
+	blocks.append(_b(1400, 634, 200, 24, Mat.WOOD))
+	# Agujereta de cristal a la derecha con vigia arriba
+	blocks.append(_b(1620, GROUND_Y, 24, 100, Mat.GLASS))
+	blocks.append(_b(1700, GROUND_Y, 24, 100, Mat.GLASS))
+	blocks.append(_b(1660, 840, 150, 22, Mat.GLASS))
+	return {
+		"name": "Castillo de Madera",
+		"subtitle": "¡Contra el tiempo!",
+		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "tri"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 1160, "y": GROUND_Y - 34},
+			{"x": 1160, "y": 732},
+			{"x": 1400, "y": GROUND_Y - 34},
+			{"x": 1400, "y": 710},
+			{"x": 1400, "y": 576},
+			{"x": 1660, "y": 784},
+			{"x": 1790, "y": GROUND_Y - 34},
+		],
+		"stars": [8000, 12000],
+		"time_limit": 160.0,
+	}
+
+
+static func _level_7() -> Dictionary:
+	var blocks: Array = []
+	# Muro de piedra al frente con guardia arriba
+	blocks.append(_b(1080, GROUND_Y, 36, 130, Mat.STONE))
+	blocks.append(_b(1180, GROUND_Y, 36, 130, Mat.STONE))
+	blocks.append(_b(1130, 810, 180, 26, Mat.STONE))
+	# Fortaleza central de piedra con piso de cristal
+	blocks.append(_b(1300, GROUND_Y, 30, 160, Mat.STONE))
+	blocks.append(_b(1440, GROUND_Y, 30, 160, Mat.STONE))
+	blocks.append(_b(1370, 780, 210, 26, Mat.STONE))
+	blocks.append(_b(1300, 754, 24, 100, Mat.GLASS))
+	blocks.append(_b(1440, 754, 24, 100, Mat.GLASS))
+	blocks.append(_b(1370, 654, 200, 24, Mat.GLASS))
+	# Casa de madera a la derecha
+	blocks.append(_b(1570, GROUND_Y, 26, 130, Mat.WOOD))
+	blocks.append(_b(1710, GROUND_Y, 26, 130, Mat.WOOD))
+	blocks.append(_b(1640, 810, 200, 24, Mat.WOOD))
+	return {
+		"name": "Fortaleza de Piedra",
+		"subtitle": "La piedra pesa... y hay mas de ella",
+		"projectiles": ["tri", "pelu", "turbo", "tri", "turbo", "pelu", "tri"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 1130, "y": 750},
+			{"x": 1370, "y": GROUND_Y - 34},
+			{"x": 1370, "y": 720},
+			{"x": 1370, "y": 596},
+			{"x": 1640, "y": GROUND_Y - 34},
+			{"x": 1640, "y": 752},
+		],
+		"stars": [9000, 13500],
+		"time_limit": 170.0,
+	}
+
+
+static func _level_8() -> Dictionary:
+	var blocks: Array = []
+	# Rascacielos de tres pisos: piedra, cristal y madera alternados
+	blocks.append(_b(1250, GROUND_Y, 32, 150, Mat.STONE))
+	blocks.append(_b(1430, GROUND_Y, 32, 150, Mat.STONE))
+	blocks.append(_b(1340, 790, 260, 28, Mat.STONE))
+	blocks.append(_b(1260, 762, 28, 130, Mat.GLASS))
+	blocks.append(_b(1420, 762, 28, 130, Mat.GLASS))
+	blocks.append(_b(1340, 632, 230, 26, Mat.GLASS))
+	blocks.append(_b(1270, 606, 26, 110, Mat.WOOD))
+	blocks.append(_b(1410, 606, 26, 110, Mat.WOOD))
+	blocks.append(_b(1340, 496, 200, 24, Mat.WOOD))
+	# almenas decorativas de cristal en la azotea
+	blocks.append(_b(1280, 472, 22, 50, Mat.GLASS))
+	blocks.append(_b(1400, 472, 22, 50, Mat.GLASS))
+	# Caseta de guarda de cristal a la derecha
+	blocks.append(_b(1630, GROUND_Y, 24, 110, Mat.GLASS))
+	blocks.append(_b(1770, GROUND_Y, 24, 110, Mat.GLASS))
+	blocks.append(_b(1700, 830, 200, 24, Mat.GLASS))
+	return {
+		"name": "Rascacielos",
+		"subtitle": "¡De arriba abajo!",
+		"projectiles": ["tri", "turbo", "tri", "pelu", "turbo", "tri", "turbo"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 1150, "y": GROUND_Y - 34},
+			{"x": 1340, "y": GROUND_Y - 34},
+			{"x": 1340, "y": 728},
+			{"x": 1340, "y": 572},
+			{"x": 1340, "y": 438},
+			{"x": 1700, "y": GROUND_Y - 34},
+		],
+		"stars": [10000, 15000],
+		"time_limit": 180.0,
+	}
+
+
+static func _level_9() -> Dictionary:
+	var blocks: Array = []
+	# Cerco de madera de exploracion
+	blocks.append(_b(1060, GROUND_Y, 22, 90, Mat.WOOD))
+	blocks.append(_b(1150, GROUND_Y, 22, 90, Mat.WOOD))
+	blocks.append(_b(1105, 850, 140, 20, Mat.WOOD))
+	# Ciudadela central: piedra, cristal y madera en tres pisos
+	blocks.append(_b(1280, GROUND_Y, 32, 170, Mat.STONE))
+	blocks.append(_b(1420, GROUND_Y, 32, 170, Mat.STONE))
+	blocks.append(_b(1350, 770, 220, 26, Mat.STONE))
+	blocks.append(_b(1280, 744, 26, 120, Mat.GLASS))
+	blocks.append(_b(1420, 744, 26, 120, Mat.GLASS))
+	blocks.append(_b(1350, 624, 210, 24, Mat.GLASS))
+	blocks.append(_b(1285, 600, 24, 100, Mat.WOOD))
+	blocks.append(_b(1415, 600, 24, 100, Mat.WOOD))
+	blocks.append(_b(1350, 500, 180, 22, Mat.WOOD))
+	blocks.append(_b(1285, 478, 22, 80, Mat.GLASS))
+	blocks.append(_b(1415, 478, 22, 80, Mat.GLASS))
+	# Torre de piedra gemela a la derecha
+	blocks.append(_b(1580, GROUND_Y, 32, 150, Mat.STONE))
+	blocks.append(_b(1720, GROUND_Y, 32, 150, Mat.STONE))
+	blocks.append(_b(1650, 790, 210, 26, Mat.STONE))
+	blocks.append(_b(1600, 764, 24, 100, Mat.GLASS))
+	blocks.append(_b(1700, 764, 24, 100, Mat.GLASS))
+	blocks.append(_b(1650, 664, 160, 22, Mat.GLASS))
+	return {
+		"name": "Ciudadela Final",
+		"subtitle": "¡El gran desafio!",
+		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "tri", "turbo", "pelu"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 980, "y": GROUND_Y - 34},
+			{"x": 1105, "y": 796},
+			{"x": 1350, "y": GROUND_Y - 34},
+			{"x": 1350, "y": 710},
+			{"x": 1350, "y": 566},
+			{"x": 1350, "y": 444},
+			{"x": 1650, "y": GROUND_Y - 34},
+			{"x": 1650, "y": 730},
+		],
+		"stars": [12000, 18000],
+		"time_limit": 200.0,
 	}
