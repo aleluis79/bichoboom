@@ -9,6 +9,36 @@ signal victory
 signal defeat
 
 const SLING_POS := Vector2(300, 940)
+const BGL_PATH := "res://assets/backgrounds/levels/"
+const BGF_PATH := "res://assets/backgrounds/fx/"
+
+# decoracion animada por tema (data["bg_theme"] en LevelsData):
+#   kind "drift": sprites que cruzan la pantalla (nubes, aves, hojas, niebla, avion)
+#   kind "rain": lluvia de CPUParticles2D
+#   kind "rise": particulas que suben (brasas, luciernagas, destellos)
+# las y son coordenadas de mundo (la vista cubre 0..1080, suelo en 940)
+const AMBIENT := {
+	"pradera": {"kind": "drift", "tex": "bird", "count": 3, "v": [20.0, 38.0], "y0": 60.0, "y1": 260.0, "dir": 1.0, "alpha": 0.9},
+	"cantera": {"kind": "drift", "tex": "cloud_p", "count": 4, "v": [10.0, 26.0], "y0": 60.0, "y1": 240.0, "dir": 1.0, "alpha": 0.8},
+	"cristal": {"kind": "rise", "tex": "spark", "path": "res://assets/particles/spark.png", "count": 22, "col": Color(0.75, 0.95, 1.0)},
+	"puente": {"kind": "drift", "tex": "bird", "count": 4, "v": [16.0, 32.0], "y0": 80.0, "y1": 300.0, "dir": -1.0, "alpha": 0.85},
+	"niebla": {"kind": "drift", "tex": "fog", "count": 4, "v": [6.0, 14.0], "y0": 640.0, "y1": 880.0, "dir": 1.0, "alpha": 0.5},
+	"otono": {"kind": "drift", "tex": "leaf", "count": 10, "v": [14.0, 30.0], "y0": 40.0, "y1": 520.0, "dir": -1.0, "alpha": 1.0},
+	"noche": {"kind": "rise", "tex": "spark", "path": "res://assets/particles/spark.png", "count": 18, "col": Color(0.75, 1.0, 0.55)},
+	"ciudad": {"kind": "drift", "tex": "plane", "count": 1, "v": [70.0, 70.0], "y0": 60.0, "y1": 200.0, "dir": 1.0, "alpha": 1.0},
+	"tormenta": {"kind": "rain", "count": 80},
+	"volcan": {"kind": "rise", "tex": "ember", "count": 26, "col": Color(1.0, 0.75, 0.5)},
+}
+
+# tono aplicado a la tierra del suelo segun el tema
+const GROUND_TINT := {
+	"noche": Color(0.72, 0.75, 0.98),
+	"tormenta": Color(0.85, 0.87, 0.96),
+	"volcan": Color(1.0, 0.82, 0.78),
+	"puente": Color(0.98, 0.88, 1.0),
+	"otono": Color(1.06, 0.97, 0.86),
+	"niebla": Color(0.9, 0.93, 1.0),
+}
 
 var data: Dictionary = {}
 var level_index := 0
@@ -39,10 +69,13 @@ func _ready() -> void:
 	add_to_group("level")
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	Fx.world = self
-	_build_background()
-	_build_ground()
+	var theme: String = String(data.get("bg_theme", ""))
+	_build_background(theme)
+	_build_ground(theme)
 	_build_camera()
 	_build_structures()
+	_build_ambient(theme)
+
 	slingshot = preload("res://scenes/characters/slingshot.tscn").instantiate()
 	slingshot.position = SLING_POS
 	slingshot.projectile_launched.connect(_on_projectile_launched)
@@ -78,29 +111,38 @@ func shake(strength: float) -> void:
 	_shake_amount = maxf(_shake_amount, strength)
 
 
-func _build_background() -> void:
+func _build_background(theme: String) -> void:
 	var pb := ParallaxBackground.new()
 	pb.process_mode = Node.PROCESS_MODE_PAUSABLE
+	# planos del tema: [archivo, motion_scale]; el cielo tiene 5760x3240 para
+	# cubrir la vista al hacer zoom out, los demas 3840x2160 (diseno centrado)
 	var layers := [
-		["res://assets/backgrounds/bg_sky.png", 0.0],
-		["res://assets/backgrounds/bg_hills.png", 0.25],
-		["res://assets/backgrounds/bg_trees.png", 0.55],
+		[BGL_PATH + theme + "_sky.png", 0.0],
+		[BGL_PATH + theme + "_far.png", 0.25],
+		[BGL_PATH + theme + "_mid.png", 0.55],
 	]
+	if not ResourceLoader.exists(layers[0][0]):
+		# respaldo: fondo simple si el tema no existe
+		layers = [
+			["res://assets/backgrounds/bg_sky.png", 0.0],
+			["res://assets/backgrounds/bg_hills.png", 0.25],
+			["res://assets/backgrounds/bg_trees.png", 0.55],
+		]
 	for L in layers:
 		var pl := ParallaxLayer.new()
 		pl.motion_scale = Vector2(L[1], 0)
 		var s := Sprite2D.new()
 		s.texture = load(L[0])
 		s.centered = false
-		# las texturas son 3840x2160 con el contenido de diseño (1920x1080) centrado;
-		# este offset lo devuelve a las coordenadas de mundo originales y cubre la vista al hacer zoom out
+		# las texturas tienen el contenido de diseño (1920x1080) centrado;
+		# este offset lo devuelve a las coordenadas de mundo originales
 		s.position = Vector2(-960, -540)
 		pl.add_child(s)
 		pb.add_child(pl)
 	add_child(pb)
 
 
-func _build_ground() -> void:
+func _build_ground(theme: String) -> void:
 	var gb := StaticBody2D.new()
 	gb.collision_layer = 1
 	gb.collision_mask = 3
@@ -114,14 +156,105 @@ func _build_ground() -> void:
 	var dirt := Polygon2D.new()
 	dirt.polygon = PackedVector2Array([Vector2(-2600, 1076), Vector2(4600, 1076), Vector2(4600, 2800), Vector2(-2600, 2800)])
 	dirt.color = Color(146.0 / 255.0, 100.0 / 255.0, 58.0 / 255.0)
+	if GROUND_TINT.has(theme):
+		dirt.color *= GROUND_TINT[theme]
 	gb.add_child(dirt)
 	var s := Sprite2D.new()
 	s.texture = load("res://assets/backgrounds/ground.png")
 	s.centered = false
 	s.position = Vector2(-960, LevelsData.GROUND_Y)
 	s.scale = Vector2(2.2, 1.0)
+	if GROUND_TINT.has(theme):
+		s.modulate = GROUND_TINT[theme]
 	gb.add_child(s)
 	add_child(gb)
+
+
+# ------------------------------------------------------------ ambiente animado
+func _build_ambient(theme: String) -> void:
+	if not AMBIENT.has(theme):
+		return
+	var cfg: Dictionary = AMBIENT[theme]
+	match String(cfg.get("kind", "drift")):
+		"drift":
+			for i in int(cfg.get("count", 1)):
+				_spawn_drifter(String(cfg["tex"]), cfg)
+		"rain":
+			_add_rain(cfg)
+		"rise":
+			_add_rise(String(cfg.get("tex", "")), cfg)
+
+
+func _spawn_drifter(tex_name: String, cfg: Dictionary) -> void:
+	var s := Sprite2D.new()
+	s.texture = load(BGF_PATH + tex_name + ".png")
+	if s.texture == null:
+		return
+	var dir := float(cfg.get("dir", 1.0))
+	var sc := randf_range(0.7, 1.5)
+	s.scale = Vector2(sc * dir, sc)
+	s.modulate.a = float(cfg.get("alpha", 1.0))
+	add_child(s)
+	_cycle_drifter(s, cfg, true)
+
+
+func _cycle_drifter(s: Sprite2D, cfg: Dictionary, first: bool) -> void:
+	var dir := float(cfg.get("dir", 1.0))
+	var x_to := 2500.0 if dir > 0.0 else -600.0
+	var x_from := -600.0 if dir > 0.0 else 2500.0
+	if first:
+		# la primera pasada arranca repartida para no dejar la zona vacia
+		s.position.x = randf_range(-400.0, 2300.0)
+	else:
+		s.position.x = x_from
+	s.position.y = randf_range(float(cfg["y0"]), float(cfg["y1"]))
+	var speed := randf_range(float(cfg["v"][0]), float(cfg["v"][1]))
+	var t := create_tween()
+	t.tween_property(s, "position:x", x_to, abs(x_to - s.position.x) / maxf(speed, 1.0))
+	t.tween_callback(func() -> void: _cycle_drifter(s, cfg, false))
+
+
+func _add_rain(cfg: Dictionary) -> void:
+	var p := CPUParticles2D.new()
+	p.texture = load(BGF_PATH + "rain.png")
+	p.amount = int(cfg.get("count", 70))
+	p.lifetime = 2.2
+	p.preprocess = 2.2
+	p.direction = Vector2(0.08, 1.0)
+	p.spread = 5.0
+	p.gravity = Vector2(0, 650)
+	p.initial_velocity_min = 520.0
+	p.initial_velocity_max = 720.0
+	p.scale_amount_min = 0.9
+	p.scale_amount_max = 1.6
+	p.position = Vector2(960, -300.0)
+	p.emission_rect_extents = Vector2(1250, 16)
+	p.modulate = Color(0.78, 0.85, 1.0, 0.55)
+	add_child(p)
+
+
+func _add_rise(tex_name: String, cfg: Dictionary) -> void:
+	var p := CPUParticles2D.new()
+	var path := String(cfg.get("path", ""))
+	if path.is_empty():
+		path = BGF_PATH + tex_name + ".png"
+	p.texture = load(path)
+	if p.texture == null:
+		return
+	p.amount = int(cfg.get("count", 20))
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.direction = Vector2(0, -1)
+	p.spread = 180.0
+	p.gravity = Vector2(0, -14)
+	p.initial_velocity_min = 12.0
+	p.initial_velocity_max = 46.0
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 0.9
+	p.position = Vector2(960, 900.0)
+	p.emission_rect_extents = Vector2(1150, 260)
+	p.modulate = cfg.get("col", Color(1, 1, 1, 0.9))
+	add_child(p)
 
 
 func _build_camera() -> void:

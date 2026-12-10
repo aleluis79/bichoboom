@@ -41,6 +41,7 @@ static func _level_1() -> Dictionary:
 	blocks.append(_b(1550, 796, 40, 50, Mat.GLASS))
 	return {
 		"name": "Praderas Verdes",
+		"bg_theme": "pradera",
 		"subtitle": "¡Aprende a lanzar!",
 		"projectiles": ["pelu", "pelu", "turbo", "pelu"],
 		"blocks": blocks,
@@ -75,6 +76,7 @@ static func _level_2() -> Dictionary:
 	blocks.append(_b(1805, 850, 130, 20, Mat.WOOD))
 	return {
 		"name": "Cantera Ruda",
+		"bg_theme": "cantera",
 		"subtitle": "La piedra pesa... ¡busca el punto debil!",
 		"projectiles": ["pelu", "turbo", "tri", "pelu", "tri"],
 		"blocks": blocks,
@@ -114,6 +116,7 @@ static func _level_3() -> Dictionary:
 	blocks.append(_b(1090, GROUND_Y, 24, 70, Mat.GLASS))
 	return {
 		"name": "Torre de Cristal",
+		"bg_theme": "cristal",
 		"subtitle": "¡Contra el tiempo!",
 		"projectiles": ["tri", "turbo", "pelu", "turbo", "tri", "pelu"],
 		"blocks": blocks,
@@ -144,6 +147,7 @@ static func _level_4() -> Dictionary:
 	blocks.append(_b(1690, 800, 220, 26, Mat.WOOD))
 	return {
 		"name": "El Puente",
+		"bg_theme": "puente",
 		"subtitle": "¡Derrumba la pasarela!",
 		"projectiles": ["pelu", "turbo", "tri", "pelu", "tri"],
 		"blocks": blocks,
@@ -178,6 +182,7 @@ static func _level_5() -> Dictionary:
 	blocks.append(_b(1695, 850, 130, 20, Mat.WOOD))
 	return {
 		"name": "Muralla Ruda",
+		"bg_theme": "niebla",
 		"subtitle": "Atravesala o rodeala",
 		"projectiles": ["pelu", "tri", "turbo", "pelu", "tri", "turbo"],
 		"blocks": blocks,
@@ -212,6 +217,7 @@ static func _level_6() -> Dictionary:
 	blocks.append(_b(1660, 840, 150, 22, Mat.GLASS))
 	return {
 		"name": "Castillo de Madera",
+		"bg_theme": "otono",
 		"subtitle": "¡Contra el tiempo!",
 		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "tri"],
 		"blocks": blocks,
@@ -248,6 +254,7 @@ static func _level_7() -> Dictionary:
 	blocks.append(_b(1640, 810, 200, 24, Mat.WOOD))
 	return {
 		"name": "Fortaleza de Piedra",
+		"bg_theme": "noche",
 		"subtitle": "La piedra pesa... y hay mas de ella",
 		"projectiles": ["tri", "pelu", "turbo", "tri", "turbo", "pelu", "tri"],
 		"blocks": blocks,
@@ -285,6 +292,7 @@ static func _level_8() -> Dictionary:
 	blocks.append(_b(1700, 830, 200, 24, Mat.GLASS))
 	return {
 		"name": "Rascacielos",
+		"bg_theme": "ciudad",
 		"subtitle": "¡De arriba abajo!",
 		"projectiles": ["tri", "turbo", "tri", "pelu", "turbo", "tri", "turbo"],
 		"blocks": blocks,
@@ -328,6 +336,7 @@ static func _level_9() -> Dictionary:
 	blocks.append(_b(1650, 664, 160, 22, Mat.GLASS))
 	return {
 		"name": "Ciudadela Final",
+		"bg_theme": "tormenta",
 		"subtitle": "¡El gran desafio!",
 		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "tri", "turbo", "pelu"],
 		"blocks": blocks,
@@ -379,6 +388,7 @@ static func _level_10() -> Dictionary:
 	blocks.append(_b(1770, 664, 160, 22, Mat.GLASS))
 	return {
 		"name": "El Juicio Final",
+		"bg_theme": "volcan",
 		"subtitle": "¡Todo o nada!",
 		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "pelu", "tri", "turbo", "tri"],
 		"blocks": blocks,

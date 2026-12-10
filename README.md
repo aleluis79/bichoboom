@@ -25,6 +25,7 @@ Juego de física 2D estilo *Angry Birds* hecho con [Godot 4.7](https://godotengi
 - **Estructuras destructibles**: bloques de madera, piedra y vidrio, cada uno con su resistencia y sonidos.
 - **Enemigos**: derivas con comportamientos propios (bruto, mini, dorado...).
 - **Niveles con selección en cuadrícula** y navegación con flechas.
+- **Fondos temáticos por nivel**: cada escenario tiene su propio cielo, capas parallax y decoración animada (lluvia, hojas, brasas, niebla...).
 - **Progresión guardada**: el avance se guarda automáticamente.
 
 ## 📁 Estructura del proyecto
