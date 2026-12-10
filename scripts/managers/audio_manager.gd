@@ -32,11 +32,11 @@ func _ready() -> void:
 	for key in SFX_FILES:
 		_streams[key] = load("res://assets/audio/" + SFX_FILES[key])
 	_music = AudioStreamPlayer.new()
-	var ms := load("res://assets/audio/music.wav") as AudioStreamWAV
+	# "Carefree" por Kevin MacLeod (incompetech.com), CC-BY 3.0
+	var ms := load("res://assets/audio/music.mp3") as AudioStreamMP3
 	if ms:
-		ms.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		ms.loop_begin = 0
-		ms.loop_end = ms.data.size() / 2  # mono 16-bit
+		ms.loop = true
+		ms.loop_offset = 0
 	_music.stream = ms
 	_music.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_music)

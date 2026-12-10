@@ -111,3 +111,8 @@ xvfb-run -a godot --path . res://tools/shot.tscn   # genera /tmp/bb_{menu,levels
 ---
 
 Hecho con ❤️ y Godot.
+
+## 🎵 Créditos musicales
+
+- **Música de fondo**: ["Carefree" de Kevin MacLeod](https://incompetech.com/music/royalty-free/?keywords=carefree) — [incompetech.com](https://incompetech.com)
+  Licencia: [Creative Commons — Attribution 3.0 Unported (CC-BY 3.0)](https://creativecommons.org/licenses/by/3.0/)
