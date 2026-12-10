@@ -242,6 +242,63 @@ CHARS = {
     'tri': ((255, 111, 165, 255), (255, 214, 230, 255), (170, 55, 100, 255)),
 }
 
+def make_mascot(pose, frame_variant=0):
+    # mascota bomba: cuerpo redondo oscuro, brillo metalico, mecha con chispa
+    S = 160
+    img = Img(S, S)
+    body = (58, 58, 74, 255)
+    belly = (110, 112, 132, 255)
+    outline = (26, 24, 38, 255)
+    squash = 0.9 if (pose == 'idle' and frame_variant == 1) else 1.0
+    if pose in ('hit', 'dead'):
+        squash = 0.88
+    cx = S / 2
+    ry = 44 * squash
+    rx = 47 * (1 + (1 - squash) * 0.5)
+    cy = S - 20 - ry
+    img.ellipse(cx, S - 12, rx * 0.9, 8, (30, 60, 30, 70))
+    # pies
+    img.ellipse(cx - 20, S - 24, 13, 9, mix(body, (0, 0, 0, 255), .3), ow=3, ocolor=outline)
+    img.ellipse(cx + 20, S - 24, 13, 9, mix(body, (0, 0, 0, 255), .3), ow=3, ocolor=outline)
+    # cuerpo bomba
+    img.ellipse(cx, cy, rx, ry, body, ow=5, ocolor=outline)
+    # vientre clarito
+    img.ellipse(cx, cy + ry * 0.35, rx * 0.55, ry * 0.38, mix(body, belly, .55))
+    # brillo metalico
+    img.ellipse(cx - rx * 0.38, cy - ry * 0.42, rx * 0.2, ry * 0.12,
+                mix(body, (255, 255, 255, 255), .6))
+    # tapa de la mecha
+    img.ellipse(cx, cy - ry + 4, 13, 8, mix(body, (0, 0, 0, 255), .35), ow=3, ocolor=outline)
+    # mecha
+    img.line(cx, cy - ry - 2, cx + 6, cy - ry - 14, 3, (150, 110, 70, 255))
+    img.line(cx + 6, cy - ry - 14, cx + 14, cy - ry - 16, 3, (150, 110, 70, 255))
+    fx, fy = cx + 17, cy - ry - 17
+    img.circle(fx, fy, 6, (255, 170, 40, 200))
+    img.circle(fx, fy, 3, (255, 235, 140, 255))
+    # cara segun pose
+    if pose == 'tense':
+        draw_eyes(img, cx, cy - 8, 15, 10, 'tense', look=(0, 2))
+        draw_mouth(img, cx, cy + 6, 'tense', (90, 40, 30, 255))
+    elif pose == 'fly':
+        draw_eyes(img, cx, cy - 8, 15, 10, 'fly', look=(0, -2))
+        draw_mouth(img, cx, cy + 4, 'fly', (90, 40, 30, 255))
+    elif pose in ('hit', 'dead'):
+        draw_eyes(img, cx, cy - 8, 15, 10, 'hit')
+        draw_mouth(img, cx, cy + 4, 'hit', (90, 40, 30, 255))
+    else:
+        draw_eyes(img, cx, cy - 8, 15, 10, 'idle', look=(0, 1 + frame_variant))
+        draw_mouth(img, cx, cy + 8, 'idle', (90, 40, 30, 255))
+    return img
+
+
+def gen_mascot():
+    print('mascota:')
+    save(make_mascot('idle', 0), 'assets/characters/mascota_idle_0.png')
+    save(make_mascot('idle', 1), 'assets/characters/mascota_idle_1.png')
+    for p in ('tense', 'fly', 'hit', 'dead'):
+        save(make_mascot(p), f'assets/characters/mascota_{p}.png')
+
+
 def gen_characters():
     print('characters:')
     for cname, (body, belly, outline) in CHARS.items():
@@ -559,6 +616,7 @@ def gen_ui():
     icon('icon_exit', exit_)
 
 if __name__ == '__main__':
+    gen_mascot()
     gen_characters()
     gen_enemies()
     gen_materials()

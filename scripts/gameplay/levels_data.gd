@@ -43,7 +43,7 @@ static func _level_1() -> Dictionary:
 		"name": "Praderas Verdes",
 		"bg_theme": "pradera",
 		"subtitle": "¡Aprende a lanzar!",
-		"projectiles": ["pelu", "pelu", "turbo", "pelu"],
+		"projectiles": ["pelu", "pelu", "mascota", "turbo", "pelu"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1250, "y": GROUND_Y - 34},
@@ -78,7 +78,7 @@ static func _level_2() -> Dictionary:
 		"name": "Cantera Ruda",
 		"bg_theme": "cantera",
 		"subtitle": "La piedra pesa... ¡busca el punto debil!",
-		"projectiles": ["pelu", "turbo", "tri", "pelu", "tri"],
+		"projectiles": ["pelu", "turbo", "mascota", "tri", "pelu", "tri"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1220, "y": GROUND_Y - 34},
@@ -118,7 +118,7 @@ static func _level_3() -> Dictionary:
 		"name": "Torre de Cristal",
 		"bg_theme": "cristal",
 		"subtitle": "¡Contra el tiempo!",
-		"projectiles": ["tri", "turbo", "pelu", "turbo", "tri", "pelu"],
+		"projectiles": ["tri", "turbo", "pelu", "mascota", "turbo", "tri", "pelu"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1350, "y": GROUND_Y - 34},
@@ -149,7 +149,7 @@ static func _level_4() -> Dictionary:
 		"name": "El Puente",
 		"bg_theme": "puente",
 		"subtitle": "¡Derrumba la pasarela!",
-		"projectiles": ["pelu", "turbo", "tri", "pelu", "tri"],
+		"projectiles": ["pelu", "turbo", "mascota", "tri", "pelu", "tri"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1220, "y": GROUND_Y - 34},
@@ -184,7 +184,7 @@ static func _level_5() -> Dictionary:
 		"name": "Muralla Ruda",
 		"bg_theme": "niebla",
 		"subtitle": "Atravesala o rodeala",
-		"projectiles": ["pelu", "tri", "turbo", "pelu", "tri", "turbo"],
+		"projectiles": ["pelu", "tri", "turbo", "mascota", "pelu", "tri", "turbo"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1278, "y": GROUND_Y - 46, "type": "bruto"},
@@ -219,7 +219,7 @@ static func _level_6() -> Dictionary:
 		"name": "Castillo de Madera",
 		"bg_theme": "otono",
 		"subtitle": "¡Contra el tiempo!",
-		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "tri"],
+		"projectiles": ["tri", "turbo", "pelu", "mascota", "tri", "turbo", "tri"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1160, "y": GROUND_Y - 46, "type": "bruto"},
@@ -256,7 +256,7 @@ static func _level_7() -> Dictionary:
 		"name": "Fortaleza de Piedra",
 		"bg_theme": "noche",
 		"subtitle": "La piedra pesa... y hay mas de ella",
-		"projectiles": ["tri", "pelu", "turbo", "tri", "turbo", "pelu", "tri"],
+		"projectiles": ["tri", "pelu", "turbo", "mascota", "tri", "turbo", "pelu", "tri"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1130, "y": 750, "type": "mini"},
@@ -294,7 +294,7 @@ static func _level_8() -> Dictionary:
 		"name": "Rascacielos",
 		"bg_theme": "ciudad",
 		"subtitle": "¡De arriba abajo!",
-		"projectiles": ["tri", "turbo", "tri", "pelu", "turbo", "tri", "turbo"],
+		"projectiles": ["tri", "turbo", "tri", "mascota", "pelu", "turbo", "tri", "turbo"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1150, "y": GROUND_Y - 46, "type": "bruto"},
@@ -338,7 +338,7 @@ static func _level_9() -> Dictionary:
 		"name": "Ciudadela Final",
 		"bg_theme": "tormenta",
 		"subtitle": "¡El gran desafio!",
-		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "tri", "turbo", "pelu"],
+		"projectiles": ["tri", "turbo", "pelu", "tri", "mascota", "turbo", "tri", "turbo", "pelu"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 980, "y": GROUND_Y - 22, "type": "mini"},
@@ -390,7 +390,7 @@ static func _level_10() -> Dictionary:
 		"name": "El Juicio Final",
 		"bg_theme": "volcan",
 		"subtitle": "¡Todo o nada!",
-		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "pelu", "tri", "turbo", "tri"],
+		"projectiles": ["tri", "turbo", "pelu", "tri", "mascota", "turbo", "pelu", "tri", "turbo", "tri"],
 		"blocks": blocks,
 		"enemies": [
 			{"x": 1110, "y": 764, "type": "bruto"},

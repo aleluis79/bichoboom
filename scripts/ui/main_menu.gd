@@ -24,8 +24,8 @@ func _ready() -> void:
 	add_child(dirt)
 	var ground_top: float = ground.offset_top
 	# personajes decorativos
-	for i in 3:
-		var type: String = ["pelu", "turbo", "tri"][i]
+	for i in 4:
+		var type: String = ["pelu", "turbo", "tri", "mascota"][i]
 		var s := SpriteFactory.character(type, 1.1)
 		s.position = Vector2(360 + i * 150, ground_top - 160.0 * 1.1 * 0.48)
 		s.scale.x *= -1 if i == 1 else 1

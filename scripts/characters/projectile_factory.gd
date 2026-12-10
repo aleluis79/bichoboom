@@ -6,6 +6,7 @@ const SCRIPTS := {
 	"pelu": "res://scripts/characters/pelu.gd",
 	"turbo": "res://scripts/characters/turbo.gd",
 	"tri": "res://scripts/characters/tri.gd",
+	"mascota": "res://scripts/characters/mascota.gd",
 }
 
 
