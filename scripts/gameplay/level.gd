@@ -228,7 +228,15 @@ func _add_rain(cfg: Dictionary) -> void:
 	p.scale_amount_min = 0.9
 	p.scale_amount_max = 1.6
 	p.position = Vector2(960, -300.0)
-	p.emission_rect_extents = Vector2(1250, 16)
+	# sin esto la forma de emisión sigue siendo POINT y las gotas salen todas
+	# de un solo punto (columna estrecha); emission_rect_extents solo hace
+	# efecto con forma RECTANGLE
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	# el emisor cubre un ancho amplio (-2640..4560 en x) para que la lluvia
+	# llene toda la pantalla, incluso cuando el stretch "expand" muestra
+	# mas mundo horizontal en ventanas muy anchas
+	p.emission_rect_extents = Vector2(3600, 16)
+	p.amount = int(p.amount * 3600.0 / 1250.0)
 	p.modulate = Color(0.78, 0.85, 1.0, 0.55)
 	add_child(p)
 

@@ -71,6 +71,9 @@ func _make_card(index: int, card_size: Vector2) -> Control:
 	card.add_theme_stylebox_override("pressed", hover)
 	card.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var vb := VBoxContainer.new()
+	# los controles hijos interceptarian el clic y la tarjeta no recibiria
+	# el pressed al hacer clic sobre la miniatura o los textos
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
 	vb.add_theme_constant_override("separation", 10)
@@ -82,6 +85,8 @@ func _make_card(index: int, card_size: Vector2) -> Control:
 	# que no se estire a todo el ancho de la tarjeta y tape el borde dorado
 	thumb_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	thumb_panel.clip_contents = true
+	# deja pasar el clic hacia la tarjeta (mouse_filter STOP por defecto)
+	thumb_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tpb := StyleBoxFlat.new()
 	tpb.bg_color = Color(0.55, 0.82, 0.95) if unlocked else Color(0.45, 0.45, 0.5)
 	tpb.corner_radius_top_left = 14

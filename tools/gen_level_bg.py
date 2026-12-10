@@ -97,6 +97,38 @@ def sun(img, cx, cy, rad, col=(255, 244, 190)):
     img.circle(cx, cy, rad, (col[0], col[1], col[2], 255))
 
 
+def glow(img, cx, cy, rad, col, power=2.2, intensity=0.5):
+    """Halo radial suave: el alfa decae (1-d^2)^power desde el centro.
+
+    A diferencia de apilar circulos con alfa plano (que deja anillos
+    escalonados visibles), aqui el degradado es continuo.
+    """
+    sr, sg, sb = col[0], col[1], col[2]
+    x0 = max(0, int(cx - rad))
+    x1 = min(img.w - 1, int(cx + rad))
+    y0 = max(0, int(cy - rad))
+    y1 = min(img.h - 1, int(cy + rad))
+    r2 = rad * rad
+    px = img.px
+    for y in range(y0, y1 + 1):
+        dy2 = (y - cy) ** 2
+        base = y * img.w * 4
+        for x in range(x0, x1 + 1):
+            d2 = ((x - cx) ** 2 + dy2) / r2
+            if d2 >= 1.0:
+                continue
+            a = (1.0 - d2) ** power * intensity
+            j = base + x * 4
+            da = px[j + 3] / 255.0
+            na = a + da * (1.0 - a)
+            if na <= 0:
+                continue
+            px[j] = int((sr * a + px[j] * da * (1.0 - a)) / na)
+            px[j + 1] = int((sg * a + px[j + 1] * da * (1.0 - a)) / na)
+            px[j + 2] = int((sb * a + px[j + 2] * da * (1.0 - a)) / na)
+            px[j + 3] = int(na * 255)
+
+
 def stars(img, n, seed, y0=40, y1=700, x0=0, x1=None):
     rnd = random.Random(seed)
     x1 = x1 if x1 is not None else img.w
@@ -376,15 +408,13 @@ def theme_far(name):
         # montanas oscuras con un volcan activo al centro
         jagged(img, b, [(0, 800), (260, 620), (520, 790), (820, 640), (1050, 430), (1180, 470),
                         (1300, 640), (1600, 780), (1900, 600), (2200, 800)], (64, 34, 40, 255))
-        # crater en llamas
+        # crater en llamas: halo radial suave (los circulos apilados con
+        # alfa plano generaban anillos escalonados que parecia rayos)
         cx, cy = 1120 + OX, 445 + OY
-        for f, aa in [(3.2, 0.08), (2.3, 0.12), (1.6, 0.18), (1.2, 0.26)]:
-            img.circle(cx, cy, 46 * f, (255, 130, 40, aa * 255))
+        glow(img, cx, cy, 175, (255, 140, 45), 2.4, 0.55)
+        glow(img, cx, cy, 90, (255, 180, 70), 2.0, 0.5)
         img.circle(cx, cy, 46, (255, 170, 60, 255))
         img.circle(cx, cy, 26, (255, 220, 120, 255))
-        # colada de lava bajando
-        fill_poly(img, [(cx - 30, cy + 30), (cx + 26, cy + 36), (cx + 150, 1080), (cx - 170, 1080)], (235, 110, 40, 255))
-        fill_poly(img, [(cx - 12, cy + 30), (cx + 10, cy + 34), (cx + 70, 1080), (cx - 80, 1080)], (255, 180, 80, 255))
         img.rect(0, 1040 + OY, W, H, (56, 30, 36, 255))
     save(img, f'{LV}/{name}_far.png')
 
