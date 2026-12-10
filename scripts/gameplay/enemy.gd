@@ -7,6 +7,12 @@ const DMG_FACTOR := 0.00010
 ## Ventana (ms) tras crear el enemigo en la que los impactos de escombros
 ## (no-proyectiles) se ignoran, para que no muera por el asiento inicial.
 const SETTLE_GRACE_MS := 1500
+## Limite superior del mundo (fijo y muy alto): los enemigos lanzados hacia
+## arriba deben poder volver a caer, no se matan solo por salir por arriba.
+const OOB_TOP := -2000.0
+## Margen extra (px) fuera de la pantalla visible antes de dar al enemigo
+## por muerto, para que no explote apenas rozando el borde.
+const OFFSCREEN_MARGIN := 80.0
 ## Stats por tipo de enemigo.
 const KINDS := {
 	"purple": {"hp": 100.0, "radius": 34.0, "scale": 0.52, "score": 500},
@@ -49,6 +55,28 @@ func _ready() -> void:
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
 	_spawn_ms = Time.get_ticks_msec()
+
+
+func _physics_process(_delta: float) -> void:
+	if dead:
+		return
+	var p := global_position
+	if p.y < OOB_TOP:
+		die()
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var cam := vp.get_camera_2d()
+	if cam == null:
+		return
+	# Se muere al salirse de la pantalla visible (con margen), no de un
+	# limite fijo: los limites del mundo quedan muy lejos del borde.
+	var half := cam.get_viewport_rect().size * 0.5
+	var c := cam.get_screen_center_position()
+	var m: float = OFFSCREEN_MARGIN + kind_data["radius"]
+	if p.x < c.x - half.x - m or p.x > c.x + half.x + m or p.y > c.y + half.y + m:
+		die()
 
 
 func impact_mass() -> float:
