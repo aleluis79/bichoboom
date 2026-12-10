@@ -13,7 +13,7 @@ static func _b(x: float, bottom: float, w: float, h: float, mat: int) -> Diction
 
 static func get_levels() -> Array:
 	return [_level_1(), _level_2(), _level_3(), _level_4(), _level_5(),
-		_level_6(), _level_7(), _level_8(), _level_9()]
+		_level_6(), _level_7(), _level_8(), _level_9(), _level_10()]
 
 
 static func get_level(index: int) -> Dictionary:
@@ -343,4 +343,55 @@ static func _level_9() -> Dictionary:
 		],
 		"stars": [12000, 18000],
 		"time_limit": 200.0,
+	}
+
+
+static func _level_10() -> Dictionary:
+	var blocks: Array = []
+	# Muro de piedra adelantado con centinela
+	blocks.append(_b(1060, GROUND_Y, 40, 130, Mat.STONE))
+	blocks.append(_b(1160, GROUND_Y, 40, 130, Mat.STONE))
+	blocks.append(_b(1110, 810, 180, 28, Mat.STONE))
+	# Torre de madera con el dorado arriba
+	blocks.append(_b(1250, GROUND_Y, 26, 150, Mat.WOOD))
+	blocks.append(_b(1350, GROUND_Y, 26, 150, Mat.WOOD))
+	blocks.append(_b(1300, 790, 190, 24, Mat.WOOD))
+	# Ciudadela central de tres pisos: piedra, cristal y madera
+	blocks.append(_b(1450, GROUND_Y, 32, 180, Mat.STONE))
+	blocks.append(_b(1590, GROUND_Y, 32, 180, Mat.STONE))
+	blocks.append(_b(1520, 760, 220, 28, Mat.STONE))
+	# Cavidad interior de ~94px para el enemigo del piso
+	blocks.append(_b(1460, 732, 26, 110, Mat.GLASS))
+	blocks.append(_b(1580, 732, 26, 110, Mat.GLASS))
+	blocks.append(_b(1520, 622, 200, 24, Mat.GLASS))
+	blocks.append(_b(1460, 598, 26, 100, Mat.WOOD))
+	blocks.append(_b(1580, 598, 26, 100, Mat.WOOD))
+	blocks.append(_b(1520, 498, 180, 22, Mat.WOOD))
+	# Almenas de cristal en la azotea
+	blocks.append(_b(1470, 476, 22, 60, Mat.GLASS))
+	blocks.append(_b(1570, 476, 22, 60, Mat.GLASS))
+	# Torre gemela de piedra a la derecha, con mini resguardado adentro
+	blocks.append(_b(1700, GROUND_Y, 32, 150, Mat.STONE))
+	blocks.append(_b(1840, GROUND_Y, 32, 150, Mat.STONE))
+	blocks.append(_b(1770, 790, 210, 26, Mat.STONE))
+	blocks.append(_b(1710, 764, 24, 100, Mat.GLASS))
+	blocks.append(_b(1830, 764, 24, 100, Mat.GLASS))
+	blocks.append(_b(1770, 664, 160, 22, Mat.GLASS))
+	return {
+		"name": "El Juicio Final",
+		"subtitle": "¡Todo o nada!",
+		"projectiles": ["tri", "turbo", "pelu", "tri", "turbo", "pelu", "tri", "turbo", "tri"],
+		"blocks": blocks,
+		"enemies": [
+			{"x": 1110, "y": 764, "type": "bruto"},
+			{"x": 1300, "y": 740, "type": "golden"},
+			{"x": 1520, "y": 906},
+			{"x": 1520, "y": 572},
+			{"x": 1520, "y": 448, "type": "golden"},
+			{"x": 1770, "y": 918, "type": "mini"},
+			{"x": 1770, "y": 618, "type": "bruto"},
+			{"x": 980, "y": GROUND_Y - 22, "type": "mini"},
+		],
+		"stars": [14000, 20000],
+		"time_limit": 210.0,
 	}
