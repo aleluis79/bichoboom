@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (ej: 1.1.0)"
+        required: true
+        default: "0.0.0-dev"
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2-stable"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determinar version
+        id: version
+        run: |
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ---- Godot headless (cacheado por version) ----
+      - name: Cache de Godot
+        uses: actions/cache@v4
+        id: cache-godot
+        with:
+          path: |
+            /tmp/godot
+            /tmp/templates
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Descargar Godot headless
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot
+          curl -sL --fail --retry 3 -o /tmp/godot/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v*/linux.x86_64
+          rm /tmp/godot/godot.zip
+
+      # ---- Plantillas de exportacion (~1.2 GB, cacheadas) ----
+      - name: Descargar plantillas de exportacion
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/templates
+          curl -sL --fail --retry 3 -o /tmp/templates/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q /tmp/templates/templates.tpz -d /tmp/templates
+          rm /tmp/templates/templates.tpz
+
+      - name: Instalar plantillas
+        run: |
+          DEST="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$DEST"
+          cp -r /tmp/templates/templates/* "$DEST/"
+          ls "$DEST" | head -5
+
+      - name: Resolver ruta del ejecutable de Godot
+        id: godot
+        run: echo "bin=$(ls /tmp/godot/Godot_v*/linux.x86_64)" >> "$GITHUB_OUTPUT"
+
+      # ---- Exportar Linux ----
+      - name: Exportar para Linux
+        run: |
+          PKG="bichoboom-${{ steps.version.outputs.version }}-linux-x86_64"
+          mkdir -p "dist/$PKG"
+          "${{ steps.godot.outputs.bin }}" --headless --path . \
+            --export-release "Linux" "$PWD/dist/$PKG/bichoboom"
+          cp installer/install.sh installer/uninstall.sh installer/bichoboom.desktop "dist/$PKG/"
+          cp assets/characters/pelu_idle_0.png "dist/$PKG/bichoboom.png"
+          chmod +x "dist/$PKG/bichoboom" "dist/$PKG/install.sh" "dist/$PKG/uninstall.sh"
+          cat > "dist/$PKG/README.txt" <<EOF
+          Bichoboom ${{ steps.version.outputs.version }} - instalador para Linux x86_64
+
+          Como instalar:
+              ./install.sh
+
+          Desinstalar:
+              ./uninstall.sh
+          EOF
+          tar czf "dist/$PKG.tar.gz" -C dist "$PKG"
+
+      # ---- Exportar Windows ----
+      - name: Exportar para Windows
+        run: |
+          PKG="bichoboom-${{ steps.version.outputs.version }}-windows-x86_64"
+          mkdir -p "dist/$PKG"
+          "${{ steps.godot.outputs.bin }}" --headless --path . \
+            --export-release "Windows Desktop" "$PWD/dist/$PKG/bichoboom.exe"
+          cp installer/install_windows.ps1 installer/uninstall_windows.ps1 "dist/$PKG/"
+          cp assets/characters/pelu_idle_0.png "dist/$PKG/bichoboom.png"
+          cat > "dist/$PKG/README.txt" <<EOF
+          Bichoboom ${{ steps.version.outputs.version }} - para Windows x86_64
+
+          Opcion portable: ejecuta bichoboom.exe directamente.
+
+          Instalacion opcional (PowerShell, sin admin):
+              powershell -ExecutionPolicy Bypass -File install_windows.ps1
+
+          Desinstalar:
+              powershell -ExecutionPolicy Bypass -File uninstall_windows.ps1
+          EOF
+          (cd dist && zip -qr "$PKG.zip" "$PKG")
+
+      # ---- Publicar el release ----
+      - name: Crear release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Bichoboom v${{ steps.version.outputs.version }}
+          draft: false
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
